@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Otoparklar - herkes okuyabilir, giriş yapanlar yazabilir
+    match /parkings/{document=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    // Kampanyalar - herkes okuyabilir, giriş yapanlar yazabilir
+    match /campaigns/{document=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    // Kullanıcılar - giriş yapanlar okuyabilir ve yazabilir
+    match /users/{userId} {
+      allow read, write: if request.auth != null;
+      
+      // Alt koleksiyonlar (araçlar)
+      match /vehicles/{vehicleId} {
+        allow read, write: if request.auth != null;
+      }
+    }
+    
+    // Rezervasyonlar - giriş yapanlar okuyabilir ve yazabilir
+    match /reservations/{reservationId} {
+      allow read, create, update, delete: if request.auth != null;
+    }
+    
+    // Bildirimler - herkes okuyabilir, giriş yapanlar yazabilir
+    match /notifications/{document=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    // Yorumlar - herkes okuyabilir, giriş yapanlar yazabilir
+    match /reviews/{document=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    // Cihaz Tokenları - Bildirimler için
+    match /device_tokens/{token} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

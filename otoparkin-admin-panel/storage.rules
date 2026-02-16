@@ -1,0 +1,29 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Herkes okuyabilir
+    match /{allPaths=**} {
+      allow read: if true;
+    }
+    
+    // Otoparklar için resim yükleme - sadece giriş yapmış kullanıcılar
+    match /parkings/{parkingId}/{fileName} {
+      allow write: if request.auth != null;
+    }
+    
+    // Kampanyalar için resim yükleme
+    match /campaigns/{campaignId}/{fileName} {
+      allow write: if request.auth != null;
+    }
+    
+    // Kullanıcı profil resimleri
+    match /users/{userId}/{fileName} {
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Genel yükleme izni (admin için)
+    match /{allPaths=**} {
+      allow write: if request.auth != null;
+    }
+  }
+}

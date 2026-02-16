@@ -1,0 +1,110 @@
+🅿️ OTOPARKİN ADMIN PANEL - KULLANIM KILAVUZU
+===============================================
+
+📌 ADMIN PANELİ AÇMAK İÇİN:
+---------------------------
+1. Masaüstünde "otoparkin-admin-panel" klasörünü açın
+2. "index.html" dosyasına çift tıklayın
+3. Tarayıcınızda açılacak
+
+🔐 İLK GİRİŞ:
+-------------
+Email: admin@otoparkin.com
+Şifre: admin123
+
+⚠️ ÖNEMLİ: İlk girişte bu şifreyi değiştirin!
+
+Şifreyi Değiştirmek İçin:
+1. Firebase Console'a gidin: https://console.firebase.google.com
+2. "otoparkin" projesini seçin
+3. Authentication > Users sekmesine gidin
+4. admin@otoparkin.com kullanıcısını bulup yeni şifre belirleyin
+
+
+📋 ÖZELLİKLER:
+--------------
+
+1. 🚗 OTOPARK YÖNETİMİ
+   - Yeni otopark ekle
+   - Haritadan konum seç (tıkla veya marker'ı sürükle)
+   - Fiyat, kapasite, özellikler belirle
+   - Düzenle veya sil
+
+2. 🎁 KAMPANYA YÖNETİMİ
+   - Yeni kampanya oluştur
+   - İndirim oranı, geçerlilik tarihi belirle
+   - Kampanyaları düzenle veya sil
+
+3. 👥 KULLANICI YÖNETİMİ
+   - Tüm kayıtlı kullanıcıları gör
+   - İsim, email, telefon, doğum tarihi
+   - Kayıt tarihlerini takip et
+
+4. 📊 İSTATİSTİKLER
+   - Toplam otopark sayısı
+   - Aktif kampanya sayısı
+   - Kayıtlı kullanıcı sayısı
+
+
+🗺️ HARİTA KULLANIMI:
+--------------------
+- Haritaya tıklayarak konum seçin
+- Kırmızı marker'ı sürükleyerek konumu ayarlayın
+- Enlem ve Boylam otomatik girilir
+- İstanbul merkezden başlar (değiştirebilirsiniz)
+
+
+💾 VERİLER NEREDE SAKLANIR?
+---------------------------
+Tüm veriler Firebase Cloud Firestore'da saklanır:
+https://console.firebase.google.com/project/otoparkin/firestore
+
+Buradan manuel olarak da veri ekleyebilir/silebilirsiniz.
+
+
+📱 MOBİL UYGULAMADA GÖRMEK:
+---------------------------
+Web'den eklediğiniz otoparklar ve kampanyalar otomatik olarak
+mobil uygulamada görünecek. İnternet bağlantısı gereklidir.
+
+
+🔧 TEKNİK BİLGİLER:
+-------------------
+- HTML, CSS, JavaScript (Vanilla)
+- Firebase Authentication
+- Firebase Firestore
+- Leaflet.js (Harita kütüphanesi)
+- Herhangi bir sunucu gerektirmez
+
+
+❓ SORUN ÇÖZME:
+---------------
+1. "Giriş yapamıyorum"
+   → Firebase Console'dan admin kullanıcısı oluşturun
+   → Email: admin@otoparkin.com, Şifre: admin123
+
+2. "Otoparklar görünmüyor"
+   → İnternet bağlantınızı kontrol edin
+   → Tarayıcı Console'u açın (F12) hata var mı kontrol edin
+
+3. "Harita yüklenmiyor"
+   → Sayfayı yenileyin (F5)
+   → İnternet bağlantınızı kontrol edin
+
+
+📞 DESTEK:
+----------
+Sorun yaşarsanız Firebase Console'dan projenizi kontrol edin:
+https://console.firebase.google.com
+
+
+✅ YAPILACAKLAR (İsteğe Bağlı):
+-------------------------------
+- [ ] Otopark fotoğraf yükleme
+- [ ] Rezervasyon yönetimi
+- [ ] Gelir raporları
+- [ ] Kullanıcı bildirimleri
+- [ ] Çoklu admin kullanıcı
+
+
+🎉 BAŞARILAR!
