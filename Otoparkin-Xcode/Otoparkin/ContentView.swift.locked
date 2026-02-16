@@ -1,0 +1,1648 @@
+import SwiftUI
+import MapKit
+import UIKit
+
+struct ContentView: View {
+    @EnvironmentObject var authService: FirebaseAuthService
+    @StateObject private var viewModel = ParkingViewModel()
+    @ObservedObject private var notificationService = FirebaseNotificationService.shared
+    @State private var selectedTab = 0
+    @State private var previousTab = 0
+    @Binding var isLoggedIn: Bool
+    @State private var showLogin = false
+    @State private var showRegister = false
+    @State private var showChat = false
+    @State private var showSearch = false
+    @State private var campaigns: [Campaign] = []
+    @State private var isLoadingCampaigns = true
+    @State private var showNotifications = false
+    @State private var searchText = ""
+    @State private var isSearching = false
+    @State private var hideTabBar = false
+    @State private var selectedCampaign: Campaign?
+    @State private var showAllCampaigns = false
+    
+    // Animation States
+    @State private var pulseOpacity1: Double = 0.5
+    @State private var pulseScale1: CGFloat = 1.0
+    @State private var shakeTrigger: Int = 0
+
+    var body: some View {
+        ZStack {
+            mainContent
+            if !hideTabBar {
+                customTabBar
+            }
+        }
+        .sheet(isPresented: $showLogin) {
+            LoginView(isLoggedIn: $isLoggedIn)
+                .environmentObject(authService)
+        }
+        .sheet(isPresented: $showRegister) {
+            RegisterView(isLoggedIn: $isLoggedIn)
+                .environmentObject(authService)
+        }
+        .sheet(isPresented: $showChat) {
+            ChatView(isPresented: $showChat)
+        }
+        .sheet(isPresented: $showNotifications) {
+            NotificationsView()
+                .presentationDetents([.fraction(0.92)])
+                .presentationDragIndicator(.hidden)
+        }
+        .sheet(item: $selectedCampaign) { campaign in
+            CampaignDetailView(campaign: campaign)
+        }
+        .fullScreenCover(isPresented: $showAllCampaigns) {
+            CampaignsView()
+        }
+        .onAppear {
+            startPulseAnimation()
+        }
+        .onChange(of: selectedTab) { _ in
+            resetAndStartPulseAnimation()
+        }
+        .task {
+            await loadLiveCampaigns()
+        }
+        .environmentObject(viewModel)
+    }
+    
+    private func loadLiveCampaigns() async {
+        isLoadingCampaigns = true
+        let result = await FirebaseCampaignService.shared.fetchCampaigns()
+        switch result {
+        case .success(let fetched):
+            campaigns = fetched.filter { $0.isActive }
+        case .failure:
+            campaigns = Campaign.sampleCampaigns
+        }
+        isLoadingCampaigns = false
+    }
+    
+    private var mainContent: some View {
+        ZStack {
+            // Harita Tab (Sürekli bellekte tutulmalı)
+            ZStack {
+                MapView(viewModel: viewModel, hideTabBar: $hideTabBar)
+                    .ignoresSafeArea()
+                    .onTapGesture {
+                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                        isSearching = false
+                    }
+                homeOverlay
+            }
+            .opacity(selectedTab == 0 ? 1 : 0)
+            .zIndex(selectedTab == 0 ? 1 : 0)
+            .allowsHitTesting(selectedTab == 0)
+            
+            // Rezervasyonlar Tab
+            ReservationsView()
+                .opacity(selectedTab == 1 ? 1 : 0)
+                .zIndex(selectedTab == 1 ? 1 : 0)
+                .allowsHitTesting(selectedTab == 1)
+            
+            // QR Tab
+            QRCodeView()
+                .environmentObject(authService)
+                .opacity(selectedTab == 2 ? 1 : 0)
+                .zIndex(selectedTab == 2 ? 1 : 0)
+                .allowsHitTesting(selectedTab == 2)
+            
+            // Araçlarım Tab
+            VehicleView()
+                .opacity(selectedTab == 3 ? 1 : 0)
+                .zIndex(selectedTab == 3 ? 1 : 0)
+                .allowsHitTesting(selectedTab == 3)
+            
+            // Profil Tab
+            SimpleProfileView()
+                .opacity(selectedTab == 4 ? 1 : 0)
+                .zIndex(selectedTab == 4 ? 1 : 0)
+                .allowsHitTesting(selectedTab == 4)
+        }
+        .animation(.easeInOut(duration: 0.25), value: selectedTab)
+    }
+
+    private var tabTransition: AnyTransition {
+        .opacity
+    }
+    
+    // MARK: - Pulse Animation
+    // MARK: - Subviews for Build Performance
+    
+    private var homeOverlay: some View {
+        VStack(spacing: 0) {
+            headerBar
+            searchBarSection
+            
+            if !isSearching {
+                campaignsSection
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+            
+            Spacer()
+        }
+        .ignoresSafeArea(.all, edges: .top)
+    }
+    
+    private var campaignsSection: some View {
+        VStack(spacing: 12) {
+            // "See All" Button
+            Button(action: {
+                showAllCampaigns = true
+            }) {
+                HStack(spacing: 4) {
+                    Text("Tüm Kampanyaları Gör")
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .bold))
+                }
+                .font(.system(size: 11, weight: .bold))
+                .foregroundColor(.brandOrange)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(
+                    Capsule()
+                        .fill(Color.white.opacity(0.9))
+                        .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
+                )
+                .overlay(
+                    Capsule()
+                        .stroke(Color.gray.opacity(0.1), lineWidth: 0.5)
+                )
+            }
+            .padding(.top, 4)
+            
+            // horizontal scroll of campaigns
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 16) {
+                    if isLoadingCampaigns {
+                        ForEach(0..<3) { _ in
+                            RoundedRectangle(cornerRadius: 24)
+                                .fill(Color.gray.opacity(0.1))
+                                .frame(width: 280, height: 80)
+                        }
+                    } else {
+                        ForEach(campaigns) { campaign in
+                            CampaignCarouselCard(campaign: campaign)
+                                .contentShape(Rectangle())
+                                .onTapGesture {
+                                    selectedCampaign = campaign
+                                }
+                        }
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 6)
+            }
+        }
+        .padding(.top, 8)
+    }
+    
+    private var headerBar: some View {
+        VStack(spacing: 0) {
+            HStack {
+                // OtoZeka Button
+                Button(action: { showChat = true }) {
+                    ZStack {
+                        Circle()
+                            .stroke(Color.white.opacity(pulseOpacity1 * 0.5), lineWidth: 1)
+                            .frame(width: 40 * pulseScale1, height: 40 * pulseScale1)
+                        
+                        Image(systemName: "sparkles")
+                            .font(.system(size: 18))
+                            .foregroundColor(.white)
+                            .frame(width: 40, height: 40)
+                            .background(Color.white.opacity(0.1))
+                            .clipShape(Circle())
+                            .overlay(Circle().stroke(Color.white.opacity(0.2), lineWidth: 1))
+                    }
+                    .frame(width: 56, height: 56)
+                    .onAppear { startPulseAnimation() }
+                }
+                
+                Spacer()
+                
+                // Center Logo
+                Image("OtoparkLogo")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(height: 32)
+                
+                Spacer()
+                
+                // Notification Button
+                Button(action: { showNotifications = true }) {
+                    ZStack {
+                        Circle()
+                            .stroke(Color.white.opacity(pulseOpacity1 * 0.5), lineWidth: 1)
+                            .frame(width: 40 * pulseScale1, height: 40 * pulseScale1)
+                        
+                        ZStack(alignment: .topTrailing) {
+                            Image(systemName: "bell.fill")
+                                .font(.system(size: 18))
+                                .foregroundColor(.white)
+                                .frame(width: 40, height: 40)
+                                .background(Color.white.opacity(0.1))
+                                .clipShape(Circle())
+                                .overlay(Circle().stroke(Color.white.opacity(0.2), lineWidth: 1))
+                            
+                            if notificationService.unreadCount > 0 {
+                                badgeView
+                            }
+                        }
+                        .shake(trigger: shakeTrigger)
+                    }
+                    .frame(width: 56, height: 56)
+                }
+                .onChange(of: notificationService.unreadCount) { _ in
+                    if notificationService.unreadCount > 0 {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.35)) {
+                            shakeTrigger += 1
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 44)
+            .padding(.bottom, 14)
+        }
+        .background(
+            Color.brandOrange
+                .clipShape(RoundedCorner(radius: 32, corners: [.bottomLeft, .bottomRight]))
+        )
+        .shadow(color: Color.brandOrange.opacity(0.3), radius: 15, x: 0, y: 5)
+    }
+    
+    private var badgeView: some View {
+        ZStack {
+            Circle()
+                .fill(Color.red)
+                .frame(width: 18, height: 18)
+            
+            Text("\(min(notificationService.unreadCount, 9))\(notificationService.unreadCount > 9 ? "+" : "")")
+                .font(.system(size: 10, weight: .bold))
+                .foregroundColor(.white)
+        }
+        .offset(x: 4, y: -4)
+    }
+    
+    private var searchBarSection: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 20, weight: .medium))
+                    .foregroundColor(.gray)
+                    .padding(.leading, 20)
+                
+                TextField("Konum veya otopark ara...", text: $searchText, onEditingChanged: { editing in
+                    withAnimation(.spring(response: 0.3)) {
+                        isSearching = editing
+                    }
+                })
+                .font(.system(size: 14, weight: .medium))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 16)
+                .submitLabel(.search)
+                .onSubmit { performSearch() }
+                
+                if isSearching || !searchText.isEmpty {
+                    clearSearchButton
+                }
+            }
+            .background(Color.white)
+            .cornerRadius(28)
+            .shadow(color: .black.opacity(0.08), radius: 20, x: 0, y: 10)
+            .overlay(RoundedRectangle(cornerRadius: 28).stroke(Color.gray.opacity(0.1), lineWidth: 1))
+            
+            if isSearching && !searchText.isEmpty {
+                searchSuggestions
+            }
+        }
+        .padding(.horizontal, 16)
+        .offset(y: -10)
+    }
+    
+    private var clearSearchButton: some View {
+        Button(action: {
+            let generator = UIImpactFeedbackGenerator(style: .light)
+            generator.impactOccurred()
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            withAnimation(.spring(response: 0.3)) {
+                isSearching = false
+                // Note: Clear text if desired
+            }
+        }) {
+            Image(systemName: searchText.isEmpty ? "keyboard.chevron.compact.down" : "xmark.circle.fill")
+                .font(.system(size: 18))
+                .foregroundColor(.gray)
+                .frame(width: 36, height: 36)
+        }
+        .padding(.trailing, 8)
+    }
+    
+    private var searchSuggestions: some View {
+        SearchSuggestionsView(
+            searchText: searchText,
+            parkingLots: viewModel.parkingLots,
+            onSelectParking: { parking in
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                    viewModel.region.center = parking.coordinate
+                    viewModel.region.span = MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
+                    viewModel.selectedParkingLot = parking
+                    searchText = ""
+                    isSearching = false
+                }
+            },
+            onSelectDistrict: { district, parkings in
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                if let firstParking = parkings.first {
+                    withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                        viewModel.region.center = firstParking.coordinate
+                        viewModel.region.span = MKCoordinateSpan(latitudeDelta: 0.03, longitudeDelta: 0.03)
+                        searchText = ""
+                        isSearching = false
+                    }
+                }
+            }
+        )
+        .transition(.asymmetric(insertion: .opacity.combined(with: .move(edge: .top)), removal: .opacity))
+    }
+    
+    private var customTabBar: some View {
+        VStack {
+            Spacer()
+            ZStack {
+                Capsule()
+                    .fill(Color.white)
+                    .frame(height: 70)
+                    .shadow(color: .black.opacity(0.08), radius: 20, x: 0, y: -5)
+                
+                HStack(spacing: 0) {
+                    CustomTabButton(icon: "map", label: "Harita", isSelected: selectedTab == 0) { switchTab(to: 0) }
+                    CustomTabButton(icon: "calendar", label: "Rezerv.", isSelected: selectedTab == 1) { switchTab(to: 1) }
+                    
+                    Spacer().frame(width: 80)
+                    
+                    CustomTabButton(icon: "car.fill", label: "Aracım", isSelected: selectedTab == 3) { switchTab(to: 3) }
+                    CustomTabButton(icon: "person", label: "Profil", isSelected: selectedTab == 4) { switchTab(to: 4) }
+                }
+                .padding(.horizontal, 8)
+                
+                qrButton
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
+        }
+        .ignoresSafeArea(.keyboard)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: hideTabBar)
+    }
+    
+    private var qrButton: some View {
+        VStack(spacing: 0) {
+            Button(action: { switchTab(to: 2) }) {
+                ZStack {
+                    Circle().fill(Color.brandOrange.opacity(0.3)).frame(width: 72, height: 72).blur(radius: 8)
+                    Circle()
+                        .fill(LinearGradient(colors: [Color.brandOrange, Color.brandOrange.opacity(0.8)], startPoint: .top, endPoint: .bottom))
+                        .frame(width: 62, height: 62)
+                        .overlay(Circle().stroke(Color.white.opacity(0.3), lineWidth: 1))
+                        .shadow(color: Color.brandOrange.opacity(0.5), radius: 10, x: 0, y: 5)
+                    Image(systemName: "qrcode.viewfinder").font(.system(size: 26, weight: .semibold)).foregroundColor(.white)
+                }
+                .scaleEffect(selectedTab == 2 ? 1.1 : 1.0)
+                .animation(.spring(response: 0.3, dampingFraction: 0.6), value: selectedTab == 2)
+            }
+            .offset(y: -16)
+        }
+        .frame(maxWidth: .infinity)
+    }
+    
+    private func startPulseAnimation() {
+        // Subtle single ring animation - slower and gentler
+        // Reset state first to ensure clean start
+        pulseScale1 = 1.0
+        pulseOpacity1 = 0.5
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+            withAnimation(
+                Animation.easeInOut(duration: 2.0)
+                    .repeatForever(autoreverses: true)
+            ) {
+                pulseScale1 = 1.25
+                pulseOpacity1 = 0.0
+            }
+        }
+    }
+    
+    private func resetAndStartPulseAnimation() {
+        // Animasyonu sıfırla ve yeniden başlat
+        pulseScale1 = 1.0
+        pulseOpacity1 = 0.5
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            startPulseAnimation()
+        }
+    }
+    
+    // MARK: - Tab Değiştirme Fonksiyonu
+    private func switchTab(to newTab: Int) {
+        let generator = UIImpactFeedbackGenerator(style: .light)
+        generator.impactOccurred()
+        
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+            previousTab = selectedTab
+            selectedTab = newTab
+        }
+    }
+    
+    // MARK: - Arama Fonksiyonu
+    private func performSearch() {
+        guard !searchText.isEmpty else { return }
+        
+        // Klavyeyi kapat
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        
+        // Önce otopark isimlerinde ara
+        let matchingParkings = viewModel.parkingLots.filter { parking in
+            parking.name.localizedCaseInsensitiveContains(searchText) ||
+            parking.address.localizedCaseInsensitiveContains(searchText)
+        }
+        
+        if let firstMatch = matchingParkings.first {
+            // Eşleşen otopark bulundu
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                viewModel.region.center = firstMatch.coordinate
+                viewModel.region.span = MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
+                viewModel.selectedParkingLot = firstMatch
+                searchText = ""
+                isSearching = false
+            }
+        } else {
+            // Otopark bulunamadı, coğrafi arama yap
+            searchLocation(query: searchText)
+        }
+    }
+    
+    private func searchLocation(query: String) {
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = query + ", İstanbul, Türkiye"
+        request.region = viewModel.region
+        
+        let search = MKLocalSearch(request: request)
+        search.start { response, error in
+            guard let response = response, let firstItem = response.mapItems.first else {
+                print("❌ Konum bulunamadı: \(query)")
+                return
+            }
+            
+            let coordinate = firstItem.placemark.coordinate
+            
+            // O bölgedeki otoparkları bul
+            let nearbyParkings = viewModel.parkingLots.filter { parking in
+                let distance = CLLocation(latitude: parking.coordinate.latitude, longitude: parking.coordinate.longitude)
+                    .distance(from: CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude))
+                return distance < 2000 // 2km içindeki otoparklar
+            }
+            
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                viewModel.region.center = coordinate
+                viewModel.region.span = MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)
+                
+                // Yakında otopark varsa ilkini seç
+                if let nearestParking = nearbyParkings.first {
+                    viewModel.selectedParkingLot = nearestParking
+                }
+                
+                searchText = ""
+                isSearching = false
+            }
+        }
+    }
+}
+
+
+// Kampanya kartı component
+struct CampaignCarouselCard: View {
+    let campaign: Campaign
+    
+    var body: some View {
+        ZStack(alignment: .leading) {
+            // Background Image
+            if let imageURL = campaign.imageURL, !imageURL.isEmpty {
+                CachedAsyncImage(url: URL(string: imageURL)) { image in
+                    image.resizable()
+                        .aspectRatio(contentMode: .fill)
+                } placeholder: {
+                    ZStack {
+                        Color.brandOrange.opacity(0.1)
+                        ProgressView().tint(.brandOrange).scaleEffect(0.6)
+                    }
+                }
+                .frame(width: 280, height: 80)
+                .clipped()
+            } else {
+                LinearGradient(
+                    colors: [.brandOrange.opacity(0.9), .brandOrange],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .frame(width: 280, height: 80)
+            }
+            
+            // Modern Minimal Overlay - Slight darkening for text readability
+            Color.black.opacity(0.25)
+            
+            // Content
+            HStack(spacing: 12) {
+                // Discount Badge (always on top)
+                ZStack {
+                    Circle()
+                        .fill(Color.white.opacity(0.95))
+                        .frame(width: 42, height: 42)
+                    
+                    Text(campaign.discountText.replacingOccurrences(of: "İNDİRİM", with: ""))
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(.brandOrange)
+                }
+                .shadow(color: .black.opacity(0.15), radius: 4, x: 0, y: 2)
+                
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(campaign.title)
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+                        .shadow(color: .black.opacity(0.3), radius: 2)
+                    
+                    Text(campaign.description)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(.white.opacity(0.95))
+                        .lineLimit(1)
+                        .shadow(color: .black.opacity(0.3), radius: 1)
+                }
+                
+                Spacer()
+                
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundColor(.white.opacity(0.8))
+            }
+            .padding(.horizontal, 16)
+        }
+        .frame(width: 280, height: 80)
+        .cornerRadius(24)
+        .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
+    }
+}
+
+// Custom Tab Button Component
+struct CustomTabButton: View {
+    let icon: String
+    let label: String
+    let isSelected: Bool
+    let action: () -> Void
+    
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 20, weight: .medium))
+                    .foregroundColor(isSelected ? .brandOrange : .gray)
+                
+                Text(label)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(isSelected ? .brandOrange : .gray)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+}
+
+struct CampaignCardSimple: View {
+    let title: String
+    let description: String
+    let discount: Int
+    let validUntil: String
+    var isActive: Bool = true
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // Header with discount badge
+            ZStack(alignment: .topTrailing) {
+                LinearGradient(
+                    gradient: Gradient(colors: isActive ? 
+                        [Color.brandOrange, Color.brandOrange.opacity(0.7)] : 
+                        [Color.gray, Color.gray.opacity(0.7)]
+                    ),
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .frame(height: 120)
+
+                // Discount Badge
+                VStack(spacing: 4) {
+                    Text("%\(discount)")
+                        .font(.system(size: 32, weight: .bold))
+                        .foregroundColor(.white)
+                    Text(isActive ? "İNDİRİM" : "SONA ERDİ")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundColor(.white)
+                }
+                .padding(12)
+                .background(Color.white.opacity(0.2))
+                .clipShape(Circle())
+                .padding(16)
+            }
+            .opacity(isActive ? 1.0 : 0.6)
+
+            // Content
+            VStack(alignment: .leading, spacing: 12) {
+                Text(title)
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundColor(.primary)
+                    .lineLimit(2)
+
+                Text(description)
+                    .font(.system(size: 14))
+                    .foregroundColor(.secondary)
+                    .lineLimit(3)
+
+                Divider()
+                    .padding(.vertical, 4)
+
+                HStack {
+                    HStack(spacing: 4) {
+                        Image(systemName: isActive ? "clock" : "xmark.circle")
+                            .font(.system(size: 12))
+                            .foregroundColor(isActive ? .gray : .red)
+                        Text(isActive ? "Son Geçerlilik:" : "Sona Erdi:")
+                            .font(.system(size: 12))
+                            .foregroundColor(.gray)
+                        Text(validUntil)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundColor(isActive ? .brandOrange : .gray)
+                    }
+
+                    Spacer()
+
+                    if isActive {
+                        Button(action: {}) {
+                            HStack(spacing: 6) {
+                                Text("Detaylar")
+                                    .font(.system(size: 14, weight: .semibold))
+                                Image(systemName: "arrow.right.circle.fill")
+                                    .font(.system(size: 16))
+                            }
+                            .foregroundColor(.brandOrange)
+                        }
+                    }
+                }
+            }
+            .padding(16)
+            .background(Color(UIColor.secondarySystemGroupedBackground))
+        }
+        .background(Color(UIColor.secondarySystemGroupedBackground))
+        .cornerRadius(20)
+        .shadow(color: Color.black.opacity(0.08), radius: 10, x: 0, y: 4)
+    }
+}
+
+struct SimpleProfileView: View {
+    @EnvironmentObject var authService: FirebaseAuthService
+    @State private var showEditProfile = false
+    @State private var showLogin = false
+    @State private var showRegister = false
+    @State private var showSubscriptions = false
+    @State private var showSettings = false
+    @State private var showPaymentMethods = false
+    @State private var showVehicles = false
+    @State private var showTransactionHistory = false
+    @State private var showHelpCenter = false
+    @State private var notificationsEnabled = false
+    @State private var locationEnabled = true
+    
+    var body: some View {
+        ZStack(alignment: .top) {
+            // Arka plan - tam ekran sistem arka planı
+            VStack(spacing: 0) {
+                Color(UIColor.systemBackground).frame(height: 120)
+                Color(UIColor.systemGroupedBackground)
+            }
+            .ignoresSafeArea()
+            
+            ScrollView {
+                VStack(spacing: 0) {
+                    // Header - safeArea dahil
+                    Text("Profilim")
+                        .font(.system(size: 20, weight: .bold))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 56)
+                        .background(Color(UIColor.systemBackground))
+                    
+                    // Profile Card
+                    VStack(spacing: 16) {
+                        // Avatar with edit button
+                        ZStack(alignment: .bottomTrailing) {
+                            if let user = authService.currentUser {
+                                Circle()
+                                    .fill(Color.gray.opacity(0.2))
+                                    .frame(width: 96, height: 96)
+                                    .overlay(
+                                        Circle()
+                                            .stroke(Color(hex: "f8f6f6"), lineWidth: 4)
+                                    )
+                                    .overlay(
+                                        Text(String(user.firstName.prefix(1)) + String(user.lastName.prefix(1)))
+                                            .font(.system(size: 32, weight: .bold))
+                                            .foregroundColor(.brandOrange)
+                                    )
+                            } else {
+                                Circle()
+                                    .fill(Color.gray.opacity(0.2))
+                                    .frame(width: 96, height: 96)
+                                    .overlay(
+                                        Circle()
+                                            .stroke(Color(hex: "f8f6f6"), lineWidth: 4)
+                                    )
+                                    .overlay(
+                                        Image(systemName: "person.fill")
+                                            .font(.system(size: 40))
+                                            .foregroundColor(.gray)
+                                    )
+                            }
+                            
+                            Button(action: { showEditProfile = true }) {
+                                Image(systemName: "pencil")
+                                    .font(.system(size: 12, weight: .medium))
+                                    .foregroundColor(.white)
+                                    .frame(width: 28, height: 28)
+                                    .background(Color.brandOrange)
+                                    .clipShape(Circle())
+                                    .overlay(
+                                        Circle()
+                                            .stroke(Color.white, lineWidth: 4)
+                                    )
+                            }
+                        }
+                        
+                        // Name and email
+                        if let user = authService.currentUser {
+                            VStack(spacing: 4) {
+                                Text("\(user.firstName) \(user.lastName)")
+                                    .font(.system(size: 20, weight: .bold))
+                                    .foregroundColor(.primary)
+                                Text(user.email)
+                                    .font(.system(size: 14))
+                                    .foregroundColor(.secondary)
+                            }
+                            
+                            // Edit Profile Button
+                            Button(action: { showEditProfile = true }) {
+                                Text("Profili Düzenle")
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundColor(.brandOrange)
+                                    .frame(maxWidth: 200)
+                                    .padding(.vertical, 10)
+                                    .background(Color.brandOrange.opacity(0.1))
+                                    .cornerRadius(24)
+                            }
+                            .padding(.top, 8)
+                        } else {
+                            // Guest login buttons
+                            VStack(spacing: 12) {
+                                Text("Hoş Geldiniz!")
+                                    .font(.system(size: 20, weight: .bold))
+                                
+                                Button(action: { showLogin = true }) {
+                                    Text("Giriş Yap")
+                                        .font(.system(size: 15, weight: .bold))
+                                        .foregroundColor(.white)
+                                        .frame(maxWidth: 200)
+                                        .padding(.vertical, 14)
+                                        .background(Color.brandOrange)
+                                        .cornerRadius(12)
+                                }
+                                
+                                Button(action: { showRegister = true }) {
+                                    Text("Kayıt Ol")
+                                        .font(.system(size: 15, weight: .bold))
+                                        .foregroundColor(.brandOrange)
+                                        .frame(maxWidth: 200)
+                                        .padding(.vertical, 14)
+                                        .background(Color.brandOrange.opacity(0.1))
+                                        .cornerRadius(12)
+                                }
+                            }
+                        }
+                    }
+                    .padding(.vertical, 24)
+                    .frame(maxWidth: .infinity)
+                    .background(Color(UIColor.systemBackground))
+                    
+                    // Spacer
+                    Color(UIColor.systemGroupedBackground).frame(height: 16)
+                    
+                    // Quick Action Cards + HESAP Section (only for logged in users)
+                    if authService.currentUser != nil {
+                        VStack(spacing: 0) {
+                            // Quick Action Cards
+                            HStack(spacing: 12) {
+                                // Aboneliklerim Card (Orange)
+                                Button(action: { showSubscriptions = true }) {
+                                    ZStack(alignment: .topTrailing) {
+                                        VStack(alignment: .leading, spacing: 0) {
+                                            ZStack {
+                                                RoundedRectangle(cornerRadius: 8)
+                                                    .fill(Color.white.opacity(0.2))
+                                                    .frame(width: 32, height: 32)
+                                                Image(systemName: "creditcard.fill")
+                                                    .font(.system(size: 16))
+                                                    .foregroundColor(.white)
+                                            }
+                                            Spacer()
+                                            Text("Aboneliklerim")
+                                                .font(.system(size: 14, weight: .bold))
+                                                .foregroundColor(.white)
+                                        }
+                                        .padding(16)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .frame(height: 88)
+                                        
+                                        Circle()
+                                            .fill(Color.white.opacity(0.1))
+                                            .frame(width: 64, height: 64)
+                                            .blur(radius: 20)
+                                            .offset(x: 16, y: -16)
+                                    }
+                                    .background(Color.brandOrange)
+                                    .cornerRadius(16)
+                                    .shadow(color: Color.brandOrange.opacity(0.3), radius: 8, x: 0, y: 4)
+                                }
+                                
+                                // Uygulama Ayarları Card (White)
+                                Button(action: { showSettings = true }) {
+                                    VStack(alignment: .leading, spacing: 0) {
+                                        ZStack {
+                                            RoundedRectangle(cornerRadius: 8)
+                                                .fill(Color.gray.opacity(0.1))
+                                                .frame(width: 32, height: 32)
+                                            Image(systemName: "gearshape.fill")
+                                                .font(.system(size: 16))
+                                                .foregroundColor(.gray)
+                                        }
+                                        Spacer()
+                                        Text("Uygulama Ayarları")
+                                            .font(.system(size: 14, weight: .bold))
+                                            .foregroundColor(.primary)
+                                    }
+                                    .padding(16)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .frame(height: 88)
+                                    .background(Color.white)
+                                    .cornerRadius(16)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 16)
+                                            .stroke(Color.gray.opacity(0.1), lineWidth: 1)
+                                    )
+                                }
+                            }
+                            .padding(.horizontal, 24)
+                            .padding(.top, 24)
+                            
+                            // HESAP Section Header
+                            Text("HESAP")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundColor(.gray)
+                                .tracking(1)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 24)
+                                .padding(.top, 24)
+                                .padding(.bottom, 8)
+                            
+                            // Kayıtlı Araçlar
+                            Button(action: { showVehicles = true }) {
+                                HStack {
+                                    ZStack {
+                                        Circle()
+                                            .fill(Color.brandOrange.opacity(0.1))
+                                            .frame(width: 40, height: 40)
+                                        Image(systemName: "car.fill")
+                                            .font(.system(size: 16))
+                                            .foregroundColor(.brandOrange)
+                                    }
+                                    
+                                    Text("Kayıtlı Araçlar")
+                                        .font(.system(size: 16, weight: .medium))
+                                        .foregroundColor(.primary)
+                                        .padding(.leading, 16)
+                                    
+                                    Spacer()
+                                    
+                                    Image(systemName: "chevron.right")
+                                        .font(.system(size: 14, weight: .medium))
+                                        .foregroundColor(.gray.opacity(0.4))
+                                }
+                                .padding(.horizontal, 24)
+                                .padding(.vertical, 14)
+                            }
+                            
+                            Divider().padding(.leading, 72)
+                            
+                            // Ödeme Yöntemleri
+                            Button(action: { showPaymentMethods = true }) {
+                                HStack {
+                                    ZStack {
+                                        Circle()
+                                            .fill(Color.brandOrange.opacity(0.1))
+                                            .frame(width: 40, height: 40)
+                                        Image(systemName: "wallet.pass.fill")
+                                            .font(.system(size: 16))
+                                            .foregroundColor(.brandOrange)
+                                    }
+                                    
+                                    Text("Ödeme Yöntemleri")
+                                        .font(.system(size: 16, weight: .medium))
+                                        .foregroundColor(.primary)
+                                        .padding(.leading, 16)
+                                    
+                                    Spacer()
+                                    
+                                    Image(systemName: "chevron.right")
+                                        .font(.system(size: 14, weight: .medium))
+                                        .foregroundColor(.gray.opacity(0.4))
+                                }
+                                .padding(.horizontal, 24)
+                                .padding(.vertical, 14)
+                            }
+                            
+                            Divider().padding(.leading, 72)
+                            
+                            // Geçmiş İşlemler
+                            Button(action: { showTransactionHistory = true }) {
+                                HStack(spacing: 16) {
+                                    ZStack {
+                                        Circle()
+                                            .fill(Color.brandOrange.opacity(0.1))
+                                            .frame(width: 40, height: 40)
+                                        Image(systemName: "clock.fill")
+                                            .font(.system(size: 16))
+                                            .foregroundColor(.brandOrange)
+                                    }
+                                    
+                                    Text("Geçmiş İşlemler")
+                                        .font(.system(size: 16, weight: .medium))
+                                        .foregroundColor(.primary)
+                                    
+                                    Spacer()
+                                    
+                                    Image(systemName: "chevron.right")
+                                        .font(.system(size: 14, weight: .medium))
+                                        .foregroundColor(.gray.opacity(0.4))
+                                }
+                                .padding(.horizontal, 24)
+                                .padding(.vertical, 14)
+                            }
+                        }
+                        .background(Color(UIColor.systemBackground))
+                        
+                        // Spacer
+                        Color(UIColor.systemGroupedBackground).frame(height: 16)
+                    }
+                    
+                    // DESTEK Section
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("DESTEK")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundColor(.gray)
+                            .tracking(1)
+                            .padding(.horizontal, 24)
+                            .padding(.top, 24)
+                            .padding(.bottom, 8)
+                        
+                        // Yardım Merkezi
+                        Button(action: { showHelpCenter = true }) {
+                            HStack(spacing: 16) {
+                                ZStack {
+                                    Circle()
+                                        .fill(Color.brandOrange.opacity(0.1))
+                                        .frame(width: 40, height: 40)
+                                    Image(systemName: "questionmark.circle.fill")
+                                        .font(.system(size: 16))
+                                        .foregroundColor(.brandOrange)
+                                }
+                                
+                                Text("Yardım Merkezi")
+                                    .font(.system(size: 16, weight: .medium))
+                                    .foregroundColor(.primary)
+                                
+                                Spacer()
+                                
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 14, weight: .medium))
+                                    .foregroundColor(.gray.opacity(0.4))
+                            }
+                            .padding(.horizontal, 24)
+                            .padding(.vertical, 14)
+                        }
+                        
+                        if authService.currentUser != nil {
+                            Divider().padding(.leading, 72)
+                            
+                            // Çıkış Yap
+                            Button(action: {
+                                authService.logout()
+                            }) {
+                                HStack(spacing: 16) {
+                                    ZStack {
+                                        Circle()
+                                            .fill(Color.red.opacity(0.1))
+                                            .frame(width: 40, height: 40)
+                                        Image(systemName: "rectangle.portrait.and.arrow.right")
+                                            .font(.system(size: 16))
+                                            .foregroundColor(.red)
+                                    }
+                                    
+                                    Text("Çıkış Yap")
+                                        .font(.system(size: 16, weight: .medium))
+                                        .foregroundColor(.red)
+                                    
+                                    Spacer()
+                                }
+                                .padding(.horizontal, 24)
+                                .padding(.vertical, 14)
+                            }
+                        }
+                    }
+                    .background(Color(UIColor.systemBackground))
+                    
+                    // Bottom spacing
+                    Color(UIColor.systemGroupedBackground).frame(height: 120)
+                }
+            }
+        }
+        .sheet(isPresented: $showEditProfile) {
+            if let user = authService.currentUser {
+                EditProfileView(user: user)
+                    .environmentObject(authService)
+            }
+        }
+        .sheet(isPresented: $showLogin) {
+            LoginView(isLoggedIn: .constant(false))
+                .environmentObject(authService)
+        }
+        .sheet(isPresented: $showRegister) {
+            RegisterView(isLoggedIn: .constant(false))
+                .environmentObject(authService)
+        }
+        .sheet(isPresented: $showSubscriptions) {
+            SubscriptionsView()
+        }
+        .sheet(isPresented: $showSettings) {
+            AppSettingsView()
+        }
+        .sheet(isPresented: $showPaymentMethods) {
+            SavedCardsView()
+        }
+        .sheet(isPresented: $showHelpCenter) {
+            HelpCenterView()
+        }
+        .sheet(isPresented: $showVehicles) {
+            VehiclesView()
+        }
+        .sheet(isPresented: $showTransactionHistory) {
+            TransactionHistoryView()
+        }
+    }
+}
+
+// MARK: - Inline Car Row
+struct InlineCarRow: View {
+    let plate: String
+    let carInfo: String
+    let isTruck: Bool
+    
+    var body: some View {
+        HStack(spacing: 12) {
+            // Car Icon
+            ZStack {
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.white)
+                    .frame(width: 36, height: 36)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                    )
+                
+                Image(systemName: isTruck ? "box.truck.fill" : "car.fill")
+                    .font(.system(size: 16))
+                    .foregroundColor(.gray)
+            }
+            
+            // Car Info
+            VStack(alignment: .leading, spacing: 2) {
+                Text(plate)
+                    .font(.system(size: 14, weight: .semibold))
+                Text(carInfo)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(.gray)
+            }
+            
+            Spacer()
+            
+            // Action Buttons
+            HStack(spacing: 4) {
+                Button(action: {}) {
+                    Image(systemName: "pencil")
+                        .font(.system(size: 14))
+                        .foregroundColor(.gray)
+                        .frame(width: 32, height: 32)
+                }
+                
+                Button(action: {}) {
+                    Image(systemName: "trash")
+                        .font(.system(size: 14))
+                        .foregroundColor(.gray)
+                        .frame(width: 32, height: 32)
+                }
+            }
+        }
+        .padding(12)
+        .background(Color.gray.opacity(0.05))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color.gray.opacity(0.1), lineWidth: 1)
+        )
+    }
+}
+
+
+// MARK: - Tab Bar Components (Moved back from modular state)
+
+struct GlassTabButton: View {
+    let icon: String
+    let label: String
+    let isSelected: Bool
+    let action: () -> Void
+    
+    var body: some View {
+        Button(action: {
+            let generator = UIImpactFeedbackGenerator(style: .light)
+            generator.impactOccurred()
+            action()
+        }) {
+            VStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 20, weight: isSelected ? .bold : .medium))
+                    .foregroundColor(isSelected ? .brandOrange : .gray.opacity(0.8))
+                    .frame(width: 44, height: 32)
+                    .background(isSelected ? Color.brandOrange.opacity(0.1) : Color.clear)
+                    .cornerRadius(12)
+                
+                Text(label)
+                    .font(.system(size: 10, weight: isSelected ? .bold : .medium))
+                    .foregroundColor(isSelected ? .brandOrange : .gray)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .scaleEffect(isSelected ? 1.08 : 1.0)
+        .offset(y: isSelected ? -2 : 0)
+        .animation(.spring(response: 0.35, dampingFraction: 0.75), value: isSelected)
+    }
+}
+
+struct SearchSuggestionsView: View {
+    let searchText: String
+    let parkingLots: [ParkingLot]
+    let onSelectParking: (ParkingLot) -> Void
+    let onSelectDistrict: (String, [ParkingLot]) -> Void
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    let districts = Array(Set(parkingLots.map { $0.address.components(separatedBy: ",").last?.trimmingCharacters(in: .whitespaces) ?? "" })).filter { !$0.isEmpty && $0.localizedCaseInsensitiveContains(searchText) }
+                    if !districts.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("SEMTLER")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundColor(.gray)
+                                .padding(.horizontal, 16)
+                            
+                            ForEach(districts, id: \.self) { district in
+                                Button(action: { onSelectDistrict(district, parkingLots.filter { $0.address.contains(district) }) }) {
+                                    HStack {
+                                        Image(systemName: "mappin.and.ellipse").foregroundColor(.brandOrange)
+                                        Text(district).foregroundColor(.primary)
+                                        Spacer()
+                                        Text("\(parkingLots.filter { $0.address.contains(district) }.count) Otopark").font(.caption).foregroundColor(.gray)
+                                    }.padding(.horizontal, 16).padding(.vertical, 8)
+                                }
+                            }
+                        }
+                    }
+                    
+                    let matchingParkings = parkingLots.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
+                    if !matchingParkings.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("OTOPARKLAR")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundColor(.gray)
+                                .padding(.horizontal, 16)
+                            
+                            ForEach(matchingParkings) { parking in
+                                Button(action: { onSelectParking(parking) }) {
+                                    HStack {
+                                        Image(systemName: "parkingsign.circle.fill").foregroundColor(.brandOrange)
+                                        VStack(alignment: .leading) {
+                                            Text(parking.name).foregroundColor(.primary)
+                                            Text(parking.address).font(.caption).foregroundColor(.gray)
+                                        }
+                                        Spacer()
+                                    }.padding(.horizontal, 16).padding(.vertical, 8)
+                                }
+                            }
+                        }
+                    }
+                }.padding(.vertical, 16)
+            }
+        }
+        .frame(maxHeight: 300).background(Color.white).cornerRadius(20).shadow(radius: 10)
+    }
+}
+
+// MARK: - Global Shared Components
+
+struct CachedAsyncImage<Content: View, Placeholder: View>: View {
+    let url: URL?
+    let content: (Image) -> Content
+    let placeholder: () -> Placeholder
+    
+    var body: some View {
+        AsyncImage(url: url) { phase in
+            switch phase {
+            case .empty:
+                placeholder()
+            case .success(let image):
+                content(image)
+            case .failure(let error):
+                VStack(spacing: 4) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundColor(.orange)
+                        .font(.system(size: 14))
+                    Text("Resim yüklenemedi")
+                        .font(.system(size: 8))
+                        .foregroundColor(.gray)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color.gray.opacity(0.1))
+                .onAppear {
+                    if let url = url {
+                        print("❌ Resim Yükleme Hatası (URL: \(url.absoluteString)): \(error.localizedDescription)")
+                    }
+                }
+            @unknown default:
+                placeholder()
+            }
+        }
+    }
+}
+
+// MARK: - Favorites Manager
+class FavoritesManager {
+    static let shared = FavoritesManager()
+    private let key = "favorite_parking_ids"
+    private init() {}
+    func getFavorites() -> [String] { UserDefaults.standard.stringArray(forKey: key) ?? [] }
+    func isFavorite(_ parkingId: String) -> Bool { getFavorites().contains(parkingId) }
+    func toggleFavorite(_ parkingId: String) -> Bool {
+        var favorites = getFavorites()
+        if favorites.contains(parkingId) {
+            favorites.removeAll { $0 == parkingId }
+            UserDefaults.standard.set(favorites, forKey: key)
+            return false
+        } else {
+            favorites.append(parkingId)
+            UserDefaults.standard.set(favorites, forKey: key)
+            return true
+        }
+    }
+}
+
+// MARK: - Firebase Storage Service
+class FirebaseStorageService {
+    static let shared = FirebaseStorageService()
+    private let storageURL = "https://firebasestorage.googleapis.com/v0/b/\(FirebaseConfig.storageBucket)/o"
+    
+    func uploadProfileImage(userId: String, image: UIImage) async throws -> String {
+        guard let imageData = image.jpegData(compressionQuality: 0.7) else {
+            throw AuthError.custom("Resim verisi hazırlanamadı")
+        }
+        
+        let fileName = "profile_images/\(userId).jpg"
+        let encodedName = fileName.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? fileName
+        
+        let url = URL(string: "\(storageURL)?name=\(encodedName)")!
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("image/jpeg", forHTTPHeaderField: "Content-Type")
+        request.httpBody = imageData
+        
+        let (_, response) = try await URLSession.shared.data(for: request)
+        
+        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
+            throw AuthError.custom("Resim yükleme başarısız oldu")
+        }
+        
+        let downloadURL = "\(storageURL)/\(encodedName.replacingOccurrences(of: "/", with: "%2F"))?alt=media"
+        return downloadURL
+    }
+}
+
+// MARK: - Local UI Helpers (to ensure build stability)
+
+struct RoundedCorner: Shape {
+    var radius: CGFloat = .infinity
+    var corners: UIRectCorner = .allCorners
+
+    func path(in rect: CGRect) -> Path {
+        let path = UIBezierPath(roundedRect: rect, byRoundingCorners: corners, cornerRadii: CGSize(width: radius, height: radius))
+        return Path(path.cgPath)
+    }
+}
+
+extension View {
+    func roundedCorner(_ radius: CGFloat, corners: UIRectCorner) -> some View {
+        clipShape(RoundedCorner(radius: radius, corners: corners))
+    }
+    
+    func shake(trigger: Int) -> some View {
+        modifier(ShakeEffect(trigger: CGFloat(trigger)))
+    }
+    
+    func bounceButtonStyle() -> some View {
+        buttonStyle(BounceButtonStyle())
+    }
+}
+
+struct ShakeEffect: GeometryEffect {
+    var trigger: CGFloat
+    var animatableData: CGFloat {
+        get { trigger }
+        set { trigger = newValue }
+    }
+    
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        ProjectionTransform(CGAffineTransform(translationX: 10 * sin(trigger * .pi * 2), y: 0))
+    }
+}
+
+struct BounceButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+            .animation(.spring(response: 0.3, dampingFraction: 0.6), value: configuration.isPressed)
+    }
+}
+
+extension AnyTransition {
+    static var smoothFade: AnyTransition {
+        .asymmetric(
+            insertion: .opacity.combined(with: .move(edge: .bottom)).animation(.easeInOut(duration: 0.3)),
+            removal: .opacity.animation(.easeInOut(duration: 0.2))
+        )
+    }
+}
+
+
+
+
+
+struct VehicleView: View {
+    @State private var showComingSoonAlert = false
+    @State private var selectedService: String = ""
+    @State private var valetModeEnabled = false
+    
+    private let primaryColor = Color(hex: "e94f1c")
+    
+    var body: some View {
+        ZStack(alignment: .top) {
+            Color(hex: "ffffff").ignoresSafeArea()
+            
+            VStack(spacing: 0) {
+                // Top App Bar
+                HStack {
+                    Button(action: { /* Back action */ }) {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 18, weight: .bold))
+                            .foregroundColor(.black)
+                            .frame(width: 40, height: 40)
+                            .background(Color.gray.opacity(0.05))
+                            .clipShape(Circle())
+                    }
+                    
+                    Spacer()
+                    
+                    Text("Bir Aracım")
+                        .font(.system(size: 18, weight: .bold))
+                    
+                    Spacer()
+                    
+                    Button(action: { /* Notifications */ }) {
+                        Image(systemName: "bell")
+                            .font(.system(size: 20))
+                            .foregroundColor(.black)
+                            .frame(width: 40, height: 40)
+                            .background(Color.gray.opacity(0.05))
+                            .clipShape(Circle())
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
+                .padding(.bottom, 8)
+                
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 24) {
+                        // Promo Banner
+                        ZStack(alignment: .bottomLeading) {
+                            CachedAsyncImage(url: URL(string: "https://lh3.googleusercontent.com/aida-public/AB6AXuA9SvTvOOVLSSqp3I0LcODGgO3okcDgfhsaxSl1Gagc0BQLMXyeA1ip5yD8nylYvCcCvLFNSATpXV6VczrWdLXkB6MUGh09NxP0jD_t5uCbGFnTnTM3psxUiXyKXHXWCY9SgTnHzXp-518RG-4G3Osq4XWFDIm_XJdSs-eE20OLRx_WK97q92zZAftoLtu5O5XOp2niCf6dSh7Ypj6Kpj9pKijwo_TvOoehupZSDp-tupHzMDc15o3ahGMkJudBw6Wksog5uk0yrnc")) { image in
+                                image.resizable().aspectRatio(contentMode: .fill)
+                            } placeholder: {
+                                Color.black
+                            }
+                            .frame(height: 180)
+                            .frame(maxWidth: .infinity)
+                            .overlay(Color.black.opacity(0.4))
+                            .cornerRadius(20)
+                            
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("ÖZEL TEKLİF")
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundColor(primaryColor)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .background(primaryColor.opacity(0.2))
+                                    .cornerRadius(12)
+                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(primaryColor.opacity(0.3), lineWidth: 1))
+                                
+                                Text("Yaz Bakımı\nPaketlerinde %20 İndirim")
+                                    .font(.system(size: 20, weight: .bold))
+                                    .foregroundColor(.white)
+                                    .lineSpacing(0)
+                                
+                                Text("Aracınızı yaza hazırlayın, güvenle yola çıkın.")
+                                    .font(.system(size: 12))
+                                    .foregroundColor(.white.opacity(0.8))
+                                
+                                Button(action: { triggerComingSoon("Yaz Bakımı") }) {
+                                    HStack(spacing: 4) {
+                                        Text("İncele")
+                                        Image(systemName: "arrow.right")
+                                    }
+                                    .font(.system(size: 13, weight: .bold))
+                                    .foregroundColor(.white)
+                                    .padding(.horizontal, 16)
+                                    .padding(.vertical, 8)
+                                    .background(primaryColor)
+                                    .cornerRadius(20)
+                                }
+                                .padding(.top, 4)
+                            }
+                            .padding(20)
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
+                        
+                        // Services Section
+                        VStack(alignment: .leading, spacing: 16) {
+                            HStack {
+                                Text("Hizmetler")
+                                    .font(.system(size: 18, weight: .bold))
+                                Spacer()
+                                Button(action: { triggerComingSoon("Tüm Hizmetler") }) {
+                                    Text("Tümünü Gör")
+                                        .font(.system(size: 13, weight: .bold))
+                                        .foregroundColor(primaryColor)
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                            
+                            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                                ServiceCard(icon: "tire", title: "Lastik Değişimi", subtitle: "Mevsimlik değişim & balans") {
+                                    triggerComingSoon("Lastik Değişimi")
+                                }
+                                ServiceCard(icon: "car.wash", title: "Oto Yıkama", subtitle: "İç & dış detaylı temizlik") {
+                                    triggerComingSoon("Oto Yıkama")
+                                }
+                                ServiceCard(icon: "shield.checkerboard", title: "Cam Filmi & PPF", subtitle: "Boya koruma & kaplama") {
+                                    triggerComingSoon("Cam Filmi & PPF")
+                                }
+                                ServiceCard(icon: "wrench.and.screwdriver", title: "Araç Bakımı", subtitle: "Periyodik bakım & onarım") {
+                                    triggerComingSoon("Araç Bakımı")
+                                }
+                                ServiceCard(icon: "light.beacon.max", title: "Yol Yardım", subtitle: "7/24 Acil destek hattı") {
+                                    triggerComingSoon("Yol Yardım")
+                                }
+                                ServiceCard(icon: "ev.charger", title: "Mobil Şarj", subtitle: "Konumunuzda hızlı şarj") {
+                                    triggerComingSoon("Mobil Şarj")
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                        }
+                        
+                        // Valet Mode
+                        HStack(spacing: 12) {
+                            ZStack {
+                                Circle()
+                                    .fill(primaryColor.opacity(0.1))
+                                    .frame(width: 44, height: 44)
+                                Image(systemName: "key.fill")
+                                    .foregroundColor(primaryColor)
+                                    .font(.system(size: 18))
+                            }
+                            
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Vale Modu")
+                                    .font(.system(size: 14, weight: .bold))
+                                Text(valetModeEnabled ? "Aktif" : "Aktif değil")
+                                    .font(.system(size: 12))
+                                    .foregroundColor(.secondary)
+                            }
+                            
+                            Spacer()
+                            
+                            Toggle("", isOn: $valetModeEnabled)
+                                .toggleStyle(SwitchToggleStyle(tint: primaryColor))
+                                .labelsHidden()
+                        }
+                        .padding(16)
+                        .background(Color.white)
+                        .cornerRadius(20)
+                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.gray.opacity(0.1), lineWidth: 1))
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 120)
+                    }
+                }
+            }
+        }
+        .alert("Yakında", isPresented: $showComingSoonAlert) {
+            Button("Tamam", role: .cancel) { }
+        } message: {
+            Text("\(selectedService) özelliği çok yakında sizlerle!")
+        }
+    }
+    
+    private func triggerComingSoon(_ service: String) {
+        let generator = UIImpactFeedbackGenerator(style: .medium)
+        generator.impactOccurred()
+        selectedService = service
+        showComingSoonAlert = true
+    }
+}
+
+struct ServiceCard: View {
+    let icon: String
+    let title: String
+    let subtitle: String
+    let action: () -> Void
+    
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 0) {
+                ZStack {
+                    Circle()
+                        .fill(Color.white)
+                        .frame(width: 48, height: 48)
+                        .shadow(color: .black.opacity(0.05), radius: 5)
+                    
+                    Image(systemName: icon)
+                        .font(.system(size: 24))
+                        .foregroundColor(Color(hex: "e94f1c"))
+                }
+                .padding(.bottom, 12)
+                
+                Text(title)
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundColor(.black)
+                
+                Text(subtitle)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(.gray)
+                    .lineLimit(2)
+                    .padding(.top, 2)
+                
+                Spacer()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(Color(hex: "f9fafb"))
+            .cornerRadius(20)
+            .overlay(
+                RoundedRectangle(cornerRadius: 20)
+                    .stroke(Color.gray.opacity(0.05), lineWidth: 1)
+            )
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+}

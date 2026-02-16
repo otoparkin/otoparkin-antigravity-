@@ -1,0 +1,610 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		CF3D4CA32EF0137500854BBB /* AppSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF3D4CA22EF0137500854BBB /* AppSettingsView.swift */; };
+		CF3D4CA42EF0138000854BBB /* FirebaseAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF3D4CA52EF0138000854BBB /* FirebaseAuthService.swift */; };
+		CF3D4CA62EF0138100854BBB /* CreditCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF3D4CA72EF0138100854BBB /* CreditCard.swift */; };
+		CF3D4CA92EF0138200854BBB /* User.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF3D4CA82EF0138200854BBB /* User.swift */; };
+		CF3D4CAB2EF0138300854BBB /* EditProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF3D4CAA2EF0138300854BBB /* EditProfileView.swift */; };
+		F000000000000001 /* MyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000001 /* MyApp.swift */; };
+		F000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000002 /* ContentView.swift */; };
+		F000000000000003 /* ColorExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000003 /* ColorExtension.swift */; };
+		F000000000000004 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F100000000000004 /* Assets.xcassets */; };
+		F000000000000005 /* AIMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000005 /* AIMessage.swift */; };
+		F000000000000006 /* Campaign.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000006 /* Campaign.swift */; };
+		F000000000000007 /* Notification.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000007 /* Notification.swift */; };
+		F000000000000008 /* ParkingLot.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000008 /* ParkingLot.swift */; };
+		F000000000000009 /* Reservation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000009 /* Reservation.swift */; };
+		F00000000000000A /* Review.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000A /* Review.swift */; };
+		F00000000000000B /* Vehicle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000B /* Vehicle.swift */; };
+		F00000000000000C /* AIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000C /* AIService.swift */; };
+		F00000000000000E /* FCMService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000E /* FCMService.swift */; };
+		F000000000000010 /* FirebaseCampaignService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000010 /* FirebaseCampaignService.swift */; };
+		F000000000000011 /* FirebaseConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000011 /* FirebaseConfig.swift */; };
+		F000000000000012 /* FirebaseNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000012 /* FirebaseNotificationService.swift */; };
+		F000000000000013 /* FirebaseParkingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000013 /* FirebaseParkingService.swift */; };
+		F000000000000014 /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000014 /* LocationManager.swift */; };
+		F000000000000015 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000015 /* NotificationManager.swift */; };
+		F000000000000016 /* ReviewService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000016 /* ReviewService.swift */; };
+		F000000000000017 /* ParkingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000017 /* ParkingViewModel.swift */; };
+		F000000000000019 /* AddReservationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000019 /* AddReservationView.swift */; };
+		F00000000000001A /* AddVehicleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000001A /* AddVehicleView.swift */; };
+		F00000000000001C /* CampaignsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000001C /* CampaignsView.swift */; };
+		F00000000000001D /* ChangePasswordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000001D /* ChangePasswordView.swift */; };
+		F00000000000001F /* FavoriteParkingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000001F /* FavoriteParkingsView.swift */; };
+		F000000000000020 /* ForgotPasswordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000020 /* ForgotPasswordView.swift */; };
+		F000000000000021 /* HelpCenterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000021 /* HelpCenterView.swift */; };
+		F000000000000022 /* KVKKView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000022 /* KVKKView.swift */; };
+		F000000000000023 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000023 /* LoginView.swift */; };
+		F000000000000024 /* MapRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000024 /* MapRepresentable.swift */; };
+		F000000000000025 /* MapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000025 /* MapView.swift */; };
+		F000000000000027 /* NotificationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000027 /* NotificationsView.swift */; };
+		F000000000000028 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000028 /* OnboardingView.swift */; };
+		F000000000000029 /* ParkingLotDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000029 /* ParkingLotDetailView.swift */; };
+		F00000000000002B /* QRCodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000002B /* QRCodeView.swift */; };
+		F00000000000002C /* RegisterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000002C /* RegisterView.swift */; };
+		F00000000000002D /* ReservationConfirmationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000002D /* ReservationConfirmationView.swift */; };
+		F00000000000002E /* ReservationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000002E /* ReservationsView.swift */; };
+		F000000000000030 /* SavedCardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000030 /* SavedCardsView.swift */; };
+		F000000000000033 /* SubscriptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000033 /* SubscriptionsView.swift */; };
+		F000000000000034 /* TransactionHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000034 /* TransactionHistoryView.swift */; };
+		F000000000000035 /* VehiclesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000035 /* VehiclesView.swift */; };
+		F000000000000036 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000000000036 /* ChatView.swift */; };
+		F000000000000038 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F100000000000038 /* PrivacyInfo.xcprivacy */; };
+		AA00000000000001 /* ViewExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000000000001 /* ViewExtensions.swift */; };
+		AA00000000000002 /* FirebaseStorageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000000000002 /* FirebaseStorageService.swift */; };
+		AA00000000000003 /* NavigationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000000000003 /* NavigationModels.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		CF3D4CA22EF0137500854BBB /* AppSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettingsView.swift; sourceTree = "<group>"; };
+		CF3D4CA52EF0138000854BBB /* FirebaseAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseAuthService.swift; sourceTree = "<group>"; };
+		CF3D4CA72EF0138100854BBB /* CreditCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreditCard.swift; sourceTree = "<group>"; };
+		CF3D4CA82EF0138200854BBB /* User.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = User.swift; sourceTree = "<group>"; };
+		CF3D4CAA2EF0138300854BBB /* EditProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditProfileView.swift; sourceTree = "<group>"; };
+		F100000000000000 /* Otoparkin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Otoparkin.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F100000000000001 /* MyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyApp.swift; sourceTree = "<group>"; };
+		F100000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		F100000000000003 /* ColorExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorExtension.swift; sourceTree = "<group>"; };
+		F100000000000004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F100000000000005 /* AIMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIMessage.swift; sourceTree = "<group>"; };
+		F100000000000006 /* Campaign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Campaign.swift; sourceTree = "<group>"; };
+		F100000000000007 /* Notification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notification.swift; sourceTree = "<group>"; };
+		F100000000000008 /* ParkingLot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParkingLot.swift; sourceTree = "<group>"; };
+		F100000000000009 /* Reservation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reservation.swift; sourceTree = "<group>"; };
+		F10000000000000A /* Review.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Review.swift; sourceTree = "<group>"; };
+		F10000000000000B /* Vehicle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vehicle.swift; sourceTree = "<group>"; };
+		F10000000000000C /* AIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIService.swift; sourceTree = "<group>"; };
+		F10000000000000E /* FCMService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FCMService.swift; sourceTree = "<group>"; };
+		F100000000000010 /* FirebaseCampaignService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseCampaignService.swift; sourceTree = "<group>"; };
+		F100000000000011 /* FirebaseConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseConfig.swift; sourceTree = "<group>"; };
+		F100000000000012 /* FirebaseNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseNotificationService.swift; sourceTree = "<group>"; };
+		F100000000000013 /* FirebaseParkingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseParkingService.swift; sourceTree = "<group>"; };
+		F100000000000014 /* LocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationManager.swift; sourceTree = "<group>"; };
+		F100000000000015 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
+		F100000000000016 /* ReviewService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewService.swift; sourceTree = "<group>"; };
+		F100000000000017 /* ParkingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParkingViewModel.swift; sourceTree = "<group>"; };
+		F100000000000019 /* AddReservationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddReservationView.swift; sourceTree = "<group>"; };
+		F10000000000001A /* AddVehicleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddVehicleView.swift; sourceTree = "<group>"; };
+		F10000000000001C /* CampaignsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CampaignsView.swift; sourceTree = "<group>"; };
+		F10000000000001D /* ChangePasswordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangePasswordView.swift; sourceTree = "<group>"; };
+		F10000000000001F /* FavoriteParkingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteParkingsView.swift; sourceTree = "<group>"; };
+		F100000000000020 /* ForgotPasswordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgotPasswordView.swift; sourceTree = "<group>"; };
+		F100000000000021 /* HelpCenterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpCenterView.swift; sourceTree = "<group>"; };
+		F100000000000022 /* KVKKView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KVKKView.swift; sourceTree = "<group>"; };
+		F100000000000023 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		F100000000000024 /* MapRepresentable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapRepresentable.swift; sourceTree = "<group>"; };
+		F100000000000025 /* MapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapView.swift; sourceTree = "<group>"; };
+		F100000000000027 /* NotificationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsView.swift; sourceTree = "<group>"; };
+		F100000000000028 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		F100000000000029 /* ParkingLotDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParkingLotDetailView.swift; sourceTree = "<group>"; };
+		F10000000000002B /* QRCodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeView.swift; sourceTree = "<group>"; };
+		F10000000000002C /* RegisterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegisterView.swift; sourceTree = "<group>"; };
+		F10000000000002D /* ReservationConfirmationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReservationConfirmationView.swift; sourceTree = "<group>"; };
+		F10000000000002E /* ReservationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReservationsView.swift; sourceTree = "<group>"; };
+		F100000000000030 /* SavedCardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedCardsView.swift; sourceTree = "<group>"; };
+		F100000000000033 /* SubscriptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionsView.swift; sourceTree = "<group>"; };
+		F100000000000034 /* TransactionHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionHistoryView.swift; sourceTree = "<group>"; };
+		F100000000000035 /* VehiclesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehiclesView.swift; sourceTree = "<group>"; };
+		F100000000000036 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
+		F100000000000038 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		F100000000000039 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F10000000000003A /* Otoparkin.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Otoparkin.entitlements; sourceTree = "<group>"; };
+		AA10000000000001 /* ViewExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewExtensions.swift; sourceTree = "<group>"; };
+		AA10000000000002 /* FirebaseStorageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseStorageService.swift; sourceTree = "<group>"; };
+		AA10000000000003 /* NavigationModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationModels.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F200000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		F300000000000000 = {
+			isa = PBXGroup;
+			children = (
+				F300000000000001 /* Otoparkin */,
+				F300000000000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F300000000000001 /* Otoparkin */ = {
+			isa = PBXGroup;
+			children = (
+				F100000000000001 /* MyApp.swift */,
+				F100000000000002 /* ContentView.swift */,
+				F100000000000003 /* ColorExtension.swift */,
+				F100000000000004 /* Assets.xcassets */,
+				F100000000000039 /* Info.plist */,
+				F10000000000003A /* Otoparkin.entitlements */,
+				F100000000000038 /* PrivacyInfo.xcprivacy */,
+				F300000000000003 /* Models */,
+				F300000000000004 /* Services */,
+				F300000000000005 /* ViewModels */,
+				F300000000000006 /* Views */,
+				AA30000000000001 /* Utils */,
+				CF3D4CA22EF0137500854BBB /* AppSettingsView.swift */,
+			);
+			path = Otoparkin;
+			sourceTree = "<group>";
+		};
+		F300000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F100000000000000 /* Otoparkin.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F300000000000003 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				F100000000000005 /* AIMessage.swift */,
+				F100000000000006 /* Campaign.swift */,
+				CF3D4CA72EF0138100854BBB /* CreditCard.swift */,
+				F100000000000007 /* Notification.swift */,
+				CF3D4CA82EF0138200854BBB /* User.swift */,
+				F100000000000008 /* ParkingLot.swift */,
+				F100000000000009 /* Reservation.swift */,
+				F10000000000000A /* Review.swift */,
+				F10000000000000B /* Vehicle.swift */,
+				AA10000000000003 /* NavigationModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		F300000000000004 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000C /* AIService.swift */,
+				F10000000000000E /* FCMService.swift */,
+				CF3D4CA52EF0138000854BBB /* FirebaseAuthService.swift */,
+				F100000000000010 /* FirebaseCampaignService.swift */,
+				F100000000000011 /* FirebaseConfig.swift */,
+				F100000000000012 /* FirebaseNotificationService.swift */,
+				F100000000000013 /* FirebaseParkingService.swift */,
+				F100000000000014 /* LocationManager.swift */,
+				F100000000000015 /* NotificationManager.swift */,
+				F100000000000016 /* ReviewService.swift */,
+				AA10000000000002 /* FirebaseStorageService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		AA30000000000001 /* Utils */ = {
+			isa = PBXGroup;
+			children = (
+				AA10000000000001 /* ViewExtensions.swift */,
+			);
+			path = Utils;
+			sourceTree = "<group>";
+		};
+		F300000000000005 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				F100000000000017 /* ParkingViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		F300000000000006 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				F100000000000019 /* AddReservationView.swift */,
+				F10000000000001A /* AddVehicleView.swift */,
+				F10000000000001C /* CampaignsView.swift */,
+				F10000000000001D /* ChangePasswordView.swift */,
+				CF3D4CAA2EF0138300854BBB /* EditProfileView.swift */,
+				F10000000000001F /* FavoriteParkingsView.swift */,
+				F100000000000020 /* ForgotPasswordView.swift */,
+				F100000000000021 /* HelpCenterView.swift */,
+				F100000000000022 /* KVKKView.swift */,
+				F100000000000023 /* LoginView.swift */,
+				F100000000000024 /* MapRepresentable.swift */,
+				F100000000000025 /* MapView.swift */,
+				F100000000000027 /* NotificationsView.swift */,
+				F100000000000028 /* OnboardingView.swift */,
+				F100000000000029 /* ParkingLotDetailView.swift */,
+				F10000000000002B /* QRCodeView.swift */,
+				F10000000000002C /* RegisterView.swift */,
+				F10000000000002D /* ReservationConfirmationView.swift */,
+				F10000000000002E /* ReservationsView.swift */,
+				F100000000000030 /* SavedCardsView.swift */,
+				F100000000000033 /* SubscriptionsView.swift */,
+				F100000000000034 /* TransactionHistoryView.swift */,
+				F100000000000035 /* VehiclesView.swift */,
+				F300000000000007 /* Components */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		F300000000000007 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				F100000000000036 /* ChatView.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F400000000000001 /* Otoparkin */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F600000000000001 /* Build configuration list for PBXNativeTarget "Otoparkin" */;
+			buildPhases = (
+				F500000000000001 /* Sources */,
+				F200000000000001 /* Frameworks */,
+				F500000000000002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Otoparkin;
+			productName = Otoparkin;
+			productReference = F100000000000000 /* Otoparkin.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F700000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					F400000000000001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = F600000000000002 /* Build configuration list for PBXProject "Otoparkin" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				tr,
+			);
+			mainGroup = F300000000000000;
+			productRefGroup = F300000000000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F400000000000001 /* Otoparkin */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F500000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F000000000000004 /* Assets.xcassets in Resources */,
+				F000000000000038 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F500000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F000000000000001 /* MyApp.swift in Sources */,
+				F000000000000002 /* ContentView.swift in Sources */,
+				F000000000000003 /* ColorExtension.swift in Sources */,
+				F000000000000005 /* AIMessage.swift in Sources */,
+				F000000000000006 /* Campaign.swift in Sources */,
+				CF3D4CA62EF0138100854BBB /* CreditCard.swift in Sources */,
+				F000000000000007 /* Notification.swift in Sources */,
+				CF3D4CA92EF0138200854BBB /* User.swift in Sources */,
+				F000000000000008 /* ParkingLot.swift in Sources */,
+				F000000000000009 /* Reservation.swift in Sources */,
+				F00000000000000A /* Review.swift in Sources */,
+				F00000000000000B /* Vehicle.swift in Sources */,
+				F00000000000000C /* AIService.swift in Sources */,
+				F00000000000000E /* FCMService.swift in Sources */,
+				CF3D4CA42EF0138000854BBB /* FirebaseAuthService.swift in Sources */,
+				CF3D4CA32EF0137500854BBB /* AppSettingsView.swift in Sources */,
+				F000000000000010 /* FirebaseCampaignService.swift in Sources */,
+				F000000000000011 /* FirebaseConfig.swift in Sources */,
+				F000000000000012 /* FirebaseNotificationService.swift in Sources */,
+				F000000000000013 /* FirebaseParkingService.swift in Sources */,
+				F000000000000014 /* LocationManager.swift in Sources */,
+				F000000000000015 /* NotificationManager.swift in Sources */,
+				F000000000000016 /* ReviewService.swift in Sources */,
+				F000000000000017 /* ParkingViewModel.swift in Sources */,
+				F000000000000019 /* AddReservationView.swift in Sources */,
+				F00000000000001A /* AddVehicleView.swift in Sources */,
+				F00000000000001C /* CampaignsView.swift in Sources */,
+				F00000000000001D /* ChangePasswordView.swift in Sources */,
+				CF3D4CAB2EF0138300854BBB /* EditProfileView.swift in Sources */,
+				F00000000000001F /* FavoriteParkingsView.swift in Sources */,
+				F000000000000020 /* ForgotPasswordView.swift in Sources */,
+				F000000000000021 /* HelpCenterView.swift in Sources */,
+				F000000000000022 /* KVKKView.swift in Sources */,
+				F000000000000023 /* LoginView.swift in Sources */,
+				F000000000000024 /* MapRepresentable.swift in Sources */,
+				F000000000000025 /* MapView.swift in Sources */,
+				F000000000000027 /* NotificationsView.swift in Sources */,
+				F000000000000028 /* OnboardingView.swift in Sources */,
+				F000000000000029 /* ParkingLotDetailView.swift in Sources */,
+				F00000000000002B /* QRCodeView.swift in Sources */,
+				F00000000000002C /* RegisterView.swift in Sources */,
+				F00000000000002D /* ReservationConfirmationView.swift in Sources */,
+				F00000000000002E /* ReservationsView.swift in Sources */,
+				F000000000000030 /* SavedCardsView.swift in Sources */,
+				F000000000000033 /* SubscriptionsView.swift in Sources */,
+				F000000000000034 /* TransactionHistoryView.swift in Sources */,
+				F000000000000035 /* VehiclesView.swift in Sources */,
+				F000000000000036 /* ChatView.swift in Sources */,
+				AA00000000000001 /* ViewExtensions.swift in Sources */,
+				AA00000000000002 /* FirebaseStorageService.swift in Sources */,
+				AA00000000000003 /* NavigationModels.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		F800000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = M635WT22X8;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		F800000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = M635WT22X8;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		F800000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Otoparkin/Otoparkin.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 5;
+				DEVELOPMENT_TEAM = M635WT22X8;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Otoparkin/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Otoparkin;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.otoparkin.com;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F800000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Otoparkin/OtoparkinRelease.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 5;
+				DEVELOPMENT_TEAM = M635WT22X8;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Otoparkin/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Otoparkin;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.otoparkin.com;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F600000000000001 /* Build configuration list for PBXNativeTarget "Otoparkin" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F800000000000003 /* Debug */,
+				F800000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F600000000000002 /* Build configuration list for PBXProject "Otoparkin" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F800000000000001 /* Debug */,
+				F800000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F700000000000001 /* Project object */;
+}
